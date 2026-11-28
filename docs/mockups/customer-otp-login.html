@@ -1,0 +1,315 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Servio login directions</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@400..900&family=Archivo:wdth,wght@62..125,100..900&family=Atkinson+Hyperlegible+Next:wght@200..800&family=Young+Serif&family=Figtree:wght@300..900&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { box-sizing: border-box; }
+  html, body { margin: 0; }
+  body { min-height: 100vh; font-family: system-ui, sans-serif; background: #fff; }
+  button, input { font: inherit; color: inherit; }
+  .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
+
+  /* Switcher (not part of the design) */
+  .switcher { position: fixed; z-index: 50; top: 12px; left: 50%; transform: translateX(-50%); display: flex; gap: 6px; flex-wrap: wrap; justify-content: center; padding: 6px; background: rgba(20,20,28,.88); border-radius: 10px; font: 500 13px/1 system-ui, sans-serif; color: #fff; max-width: calc(100vw - 24px); }
+  .switcher button { background: transparent; border: 0; padding: 8px 10px; border-radius: 6px; cursor: pointer; color: #cfd2da; }
+  .switcher button[aria-pressed="true"] { background: #fff; color: #14141c; }
+  .switcher .sep { width: 1px; background: #4a4a55; margin: 2px 4px; }
+
+  .v { display: none; min-height: 100vh; }
+  body[data-v="a"] .v-a, body[data-v="b"] .v-b, body[data-v="c"] .v-c { display: grid; }
+
+  .step-otp { display: none; }
+  body[data-step="otp"] .step-login, body[data-step="error"] .step-login { display: none; }
+  body[data-step="otp"] .step-otp, body[data-step="error"] .step-otp { display: block; }
+  .err { display: none; }
+  body[data-step="error"] .err { display: flex; }
+
+  .otp { display: flex; gap: 8px; }
+  .otp input { width: 100%; min-width: 0; text-align: center; font-variant-numeric: tabular-nums; }
+  .pw { position: relative; }
+  .pw button { position: absolute; right: 6px; top: 50%; transform: translateY(-50%); background: none; border: 0; cursor: pointer; padding: 6px 8px; }
+  .row { display: flex; justify-content: space-between; align-items: center; gap: 12px; }
+  .check { display: flex; gap: 10px; align-items: center; cursor: pointer; }
+  .check input { width: 18px; height: 18px; margin: 0; }
+  .btn:disabled { cursor: not-allowed; }
+  .link { background: none; border: 0; padding: 0; cursor: pointer; text-decoration: underline; text-underline-offset: 3px; }
+  .link:disabled { text-decoration: none; cursor: default; }
+  .field { display: grid; gap: 6px; }
+  form { display: grid; gap: 18px; }
+  @media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
+
+  /* Spec panel (not part of the design) */
+  .spec { position: fixed; z-index: 40; right: 12px; bottom: 12px; width: min(340px, calc(100vw - 24px)); background: #fff; color: #1a1a22; border: 1px solid #d9dbe1; border-radius: 10px; font: 13px/1.45 system-ui, sans-serif; box-shadow: 0 8px 30px rgba(0,0,0,.12); }
+  .spec summary { padding: 12px 14px; cursor: pointer; font-weight: 600; }
+  .spec-body { padding: 0 14px 14px; display: none; }
+  body[data-v="a"] .spec-a, body[data-v="b"] .spec-b, body[data-v="c"] .spec-c { display: block; }
+  .sw { display: flex; gap: 6px; margin: 8px 0; }
+  .sw span { flex: 1; height: 34px; border-radius: 6px; border: 1px solid rgba(0,0,0,.08); position: relative; }
+  .sw span::after { content: attr(data-hex); position: absolute; bottom: -16px; left: 0; font-size: 10px; color: #666; }
+  .chips { display: flex; flex-wrap: wrap; gap: 6px; margin: 22px 0 10px; }
+  .chips b { font-weight: 600; font-size: 12px; padding: 3px 8px; border-radius: 99px; }
+  .mini { border: 1px solid #ddd; padding: 10px; margin-top: 8px; }
+  .mini .mrow { display: flex; justify-content: space-between; font-size: 13px; padding: 3px 0; }
+  .mini .mbtns { display: flex; gap: 6px; margin-top: 8px; }
+  .mini .mbtns span { flex: 1; text-align: center; padding: 10px 0; font-weight: 700; font-size: 13px; }
+
+  /* ===== A: Basil ===== */
+  .v-a { --bg: #F5F7F3; --ink: #16261C; --muted: #56655B; --line: #CFD8CF; --brand: #2E6B3F; --brand-dk: #1F4D2C; --err: #B42318;
+    grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); background: var(--bg); color: var(--ink); font-family: "Schibsted Grotesk", sans-serif; }
+  .v-a .side { background-color: var(--brand); color: #EAF2EA; padding: 40px; display: flex; flex-direction: column; justify-content: space-between;
+    background-image: linear-gradient(rgba(255,255,255,.07) 2px, transparent 2px), linear-gradient(90deg, rgba(255,255,255,.07) 2px, transparent 2px);
+    background-size: 64px 32px; background-position: 0 0, 32px 0; }
+  .v-a .logo { font-weight: 800; font-size: 26px; letter-spacing: -.02em; color: #fff; }
+  .v-a .logo i { font-style: normal; display: inline-block; width: 10px; height: 10px; border-radius: 50%; background: #F2C14E; margin-left: 3px; }
+  .v-a .side p { font-size: clamp(26px, 3vw, 38px); line-height: 1.12; font-weight: 700; letter-spacing: -.02em; max-width: 14ch; margin: 0; color: #fff; }
+  .v-a .side small { font-size: 14px; color: #CFE0CF; }
+  .v-a main { display: grid; place-items: center; padding: 80px 24px 40px; }
+  .v-a .panel { width: 100%; max-width: 400px; }
+  .v-a h1 { font-size: 32px; letter-spacing: -.025em; margin: 0 0 6px; font-weight: 800; }
+  .v-a .sub { color: var(--muted); margin: 0 0 28px; font-size: 16px; line-height: 1.5; }
+  .v-a label { font-weight: 600; font-size: 14px; }
+  .v-a input[type="email"], .v-a input[type="password"], .v-a input[type="text"], .v-a .otp input { height: 48px; padding: 0 14px; border: 1.5px solid var(--line); border-radius: 10px; background: #fff; font-size: 16px; }
+  .v-a .otp input { font-size: 22px; font-weight: 700; padding: 0; height: 56px; }
+  .v-a input:focus-visible, .v-a .btn:focus-visible, .v-a .link:focus-visible { outline: 3px solid var(--brand); outline-offset: 2px; border-color: var(--brand); }
+  .v-a .btn { height: 50px; border: 0; border-radius: 999px; background: var(--brand); color: #fff; font-weight: 700; font-size: 16px; cursor: pointer; }
+  .v-a .btn:hover { background: var(--brand-dk); }
+  .v-a .link { color: var(--brand); font-weight: 600; font-size: 14px; }
+  .v-a .link:disabled { color: var(--muted); font-weight: 500; }
+  .v-a .foot { margin-top: 28px; font-size: 14px; color: var(--muted); }
+  .v-a .check { font-size: 14px; } .v-a .check input { accent-color: var(--brand); }
+  .v-a .err { gap: 8px; color: var(--err); font-size: 14px; font-weight: 500; margin-top: -8px; }
+  body[data-step="error"] .v-a .otp input { border-color: var(--err); }
+  .v-a .pw button { color: var(--muted); font-size: 13px; font-weight: 600; }
+  @media (max-width: 760px) { .v-a { grid-template-columns: 1fr; grid-template-rows: auto 1fr; } .v-a .side { padding: 72px 20px 24px; gap: 18px; } .v-a .side small { display: none; } .v-a main { padding: 32px 16px; place-items: start center; } }
+
+  /* ===== B: Ticket rail ===== */
+  .v-b { --bg: #E6E9ED; --paper: #FFFFFF; --ink: #182033; --muted: #576176; --line: #C5CBD5; --brand: #2443B5; --brand-dk: #1A3290; --rail: #F26B1D; --err: #C0261C;
+    background: var(--bg); color: var(--ink); font-family: "Atkinson Hyperlegible Next", "Atkinson Hyperlegible", sans-serif; place-items: start center; padding: 0 16px 60px;
+    background-image: repeating-linear-gradient(90deg, rgba(24,32,51,.035) 0 1px, transparent 1px 6px); }
+  .v-b .rail { width: min(560px, 100%); height: 18px; margin-top: 84px; background: linear-gradient(#B9C0CB, #9AA3B1); border-radius: 3px; box-shadow: inset 0 -3px 0 rgba(0,0,0,.12); position: relative; }
+  .v-b .rail::after { content: ""; position: absolute; left: 50%; top: 18px; width: 54px; height: 10px; transform: translateX(-50%); background: var(--rail); border-radius: 0 0 3px 3px; }
+  .v-b .ticket { width: min(460px, 100%); background: var(--paper); margin-top: 6px; padding: 36px 32px 32px; position: relative;
+    -webkit-mask: radial-gradient(circle 6px at 50% 100%, transparent 98%, #000) 0 0 / 16px 100% repeat-x; mask: radial-gradient(circle 6px at 50% 100%, transparent 98%, #000) 0 0 / 16px 100% repeat-x; padding-bottom: 44px;
+    box-shadow: 0 1px 0 rgba(0,0,0,.04); }
+  .v-b .wrap { display: grid; justify-items: center; width: 100%; }
+  .v-b .logo { font-family: "Archivo", sans-serif; font-stretch: 70%; font-weight: 800; font-size: 30px; letter-spacing: .01em; display: flex; justify-content: space-between; align-items: baseline; border-bottom: 2px dashed var(--line); padding-bottom: 14px; margin-bottom: 24px; }
+  .v-b .logo span { font-family: "Atkinson Hyperlegible Next", sans-serif; font-stretch: 100%; font-weight: 600; font-size: 13px; color: var(--muted); letter-spacing: 0; }
+  .v-b h1 { font-family: "Archivo", sans-serif; font-stretch: 85%; font-size: 30px; font-weight: 800; margin: 0 0 6px; letter-spacing: -.01em; }
+  .v-b .sub { color: var(--muted); margin: 0 0 24px; font-size: 16px; line-height: 1.5; }
+  .v-b label { font-weight: 700; font-size: 15px; }
+  .v-b input[type="email"], .v-b input[type="password"], .v-b input[type="text"], .v-b .otp input { height: 52px; padding: 0 14px; border: 2px solid var(--line); border-radius: 4px; background: #fff; font-size: 17px; }
+  .v-b .otp input { font-family: "Archivo", sans-serif; font-size: 26px; font-weight: 800; padding: 0; height: 60px; }
+  .v-b input:focus-visible { outline: none; border-color: var(--brand); box-shadow: 0 0 0 3px rgba(36,67,181,.25); }
+  .v-b .btn:focus-visible, .v-b .link:focus-visible { outline: 3px solid var(--rail); outline-offset: 2px; }
+  .v-b .btn { height: 56px; border: 0; border-radius: 4px; background: var(--brand); color: #fff; font-family: "Archivo", sans-serif; font-stretch: 90%; font-weight: 800; font-size: 18px; letter-spacing: .01em; cursor: pointer; box-shadow: inset 0 -4px 0 rgba(0,0,0,.18); }
+  .v-b .btn:hover { background: var(--brand-dk); }
+  .v-b .btn:active { box-shadow: none; transform: translateY(2px); }
+  .v-b .link { color: var(--brand); font-weight: 700; font-size: 15px; }
+  .v-b .link:disabled { color: var(--muted); }
+  .v-b .foot { margin-top: 22px; padding-top: 16px; border-top: 2px dashed var(--line); font-size: 15px; color: var(--muted); }
+  .v-b .check { font-size: 15px; } .v-b .check input { accent-color: var(--brand); width: 22px; height: 22px; }
+  .v-b .err { gap: 8px; color: var(--err); font-size: 15px; font-weight: 700; margin-top: -8px; }
+  body[data-step="error"] .v-b .otp input { border-color: var(--err); }
+  .v-b .pw button { color: var(--muted); font-size: 14px; font-weight: 700; }
+  @media (max-width: 520px) { .v-b .ticket { padding: 28px 20px 40px; } .v-b .rail { margin-top: 72px; } }
+
+  /* ===== C: Aubergine ===== */
+  .v-c { --bg: #FAF6FA; --ink: #2A1A2B; --muted: #6E5C6F; --line: #E2D6E2; --plum: #3A1E3B; --brand: #E8AA22; --brand-dk: #D49612; --err: #C0362C;
+    background: var(--bg); color: var(--ink); font-family: "Figtree", sans-serif; grid-template-rows: auto 1fr; }
+  .v-c header { background: var(--plum); color: #F4E9F3; padding: 84px 24px 120px; }
+  .v-c header .in { max-width: 980px; margin: 0 auto; display: flex; justify-content: space-between; align-items: end; gap: 24px; flex-wrap: wrap; }
+  .v-c .logo { font-family: "Young Serif", serif; font-size: 28px; color: #fff; }
+  .v-c header p { margin: 0; font-size: 15px; color: #D9C6D8; max-width: 34ch; line-height: 1.5; }
+  .v-c main { padding: 0 16px 60px; display: grid; justify-items: center; align-items: start; }
+  .v-c .card { width: min(440px, 100%); background: #fff; border-radius: 20px; padding: 36px 32px; margin-top: -84px; box-shadow: 0 20px 50px -20px rgba(58,30,59,.35); }
+  .v-c h1 { font-family: "Young Serif", serif; font-weight: 400; font-size: 34px; line-height: 1.15; margin: 0 0 8px; }
+  .v-c .sub { color: var(--muted); margin: 0 0 26px; font-size: 16px; line-height: 1.55; }
+  .v-c label { font-weight: 600; font-size: 14px; }
+  .v-c input[type="email"], .v-c input[type="password"], .v-c input[type="text"], .v-c .otp input { height: 50px; padding: 0 16px; border: 1.5px solid var(--line); border-radius: 12px; background: var(--bg); font-size: 16px; }
+  .v-c .otp input { font-size: 22px; font-weight: 700; padding: 0; height: 58px; }
+  .v-c input:focus-visible { outline: none; border-color: var(--plum); background: #fff; box-shadow: 0 0 0 3px rgba(58,30,59,.15); }
+  .v-c .btn:focus-visible, .v-c .link:focus-visible { outline: 3px solid var(--plum); outline-offset: 2px; }
+  .v-c .btn { height: 52px; border: 0; border-radius: 14px; background: var(--brand); color: var(--plum); font-weight: 800; font-size: 16px; cursor: pointer; }
+  .v-c .btn:hover { background: var(--brand-dk); }
+  .v-c .link { color: var(--plum); font-weight: 700; font-size: 14px; text-decoration-color: var(--brand); text-decoration-thickness: 2px; }
+  .v-c .link:disabled { color: var(--muted); font-weight: 500; text-decoration: none; }
+  .v-c .foot { margin-top: 26px; font-size: 14px; color: var(--muted); text-align: center; }
+  .v-c .check { font-size: 14px; } .v-c .check input { accent-color: var(--plum); }
+  .v-c .err { gap: 8px; color: var(--err); font-size: 14px; font-weight: 600; margin-top: -8px; }
+  body[data-step="error"] .v-c .otp input { border-color: var(--err); }
+  .v-c .pw button { color: var(--muted); font-size: 13px; font-weight: 700; }
+  @media (max-width: 520px) { .v-c .card { padding: 28px 20px; } .v-c header { padding: 72px 20px 110px; } }
+</style>
+</head>
+<body data-v="a" data-step="login">
+
+<nav class="switcher" aria-label="Mockup controls">
+  <button data-set-v="a" aria-pressed="true">A · Basil</button>
+  <button data-set-v="b" aria-pressed="false">B · Ticket rail</button>
+  <button data-set-v="c" aria-pressed="false">C · Aubergine</button>
+  <span class="sep"></span>
+  <button data-set-step="login" aria-pressed="true">Login</button>
+  <button data-set-step="otp" aria-pressed="false">Code</button>
+  <button data-set-step="error" aria-pressed="false">Wrong code</button>
+</nav>
+
+<section class="v v-a">
+  <aside class="side">
+    <div class="logo">servio<i></i></div>
+    <p>Your usual order, from the branch down the road.</p>
+    <small>Fresh menus from every Servio restaurant near you.</small>
+  </aside>
+  <main><div class="panel" data-slot></div></main>
+</section>
+
+<section class="v v-b">
+  <div class="wrap">
+    <div class="rail" aria-hidden="true"></div>
+    <div class="ticket">
+      <div class="logo">SERVIO <span>Sign-in ticket</span></div>
+      <div data-slot></div>
+    </div>
+  </div>
+</section>
+
+<section class="v v-c">
+  <header><div class="in"><div class="logo">Servio</div><p>Order ahead from your favourite restaurants and skip the queue at the counter.</p></div></header>
+  <main><div class="card" data-slot></div></main>
+</section>
+
+<template id="form">
+  <div class="step-login">
+    <h1>Log in</h1>
+    <p class="sub">We'll email you a code to confirm it's you.</p>
+    <form onsubmit="event.preventDefault(); go('otp')">
+      <div class="field"><label for="email-{v}">Email</label><input id="email-{v}" type="email" autocomplete="email" value="mina@example.com"></div>
+      <div class="field">
+        <div class="row"><label for="pw-{v}">Password</label><button type="button" class="link">Forgot password?</button></div>
+        <div class="pw"><input id="pw-{v}" type="password" autocomplete="current-password" value="hunter2hunter2" style="width:100%"><button type="button" onclick="togglePw(this)">Show</button></div>
+      </div>
+      <button class="btn" type="submit">Log in</button>
+    </form>
+    <p class="foot">New to Servio? <button class="link" type="button">Create an account</button></p>
+  </div>
+  <div class="step-otp">
+    <h1>Check your email</h1>
+    <p class="sub">Enter the 6-digit code we sent to <strong>mina@example.com</strong>. It expires in 10 minutes.</p>
+    <form onsubmit="event.preventDefault()">
+      <div class="field">
+        <label class="sr" for="otp-{v}-0">Code</label>
+        <div class="otp">
+          <input id="otp-{v}-0" inputmode="numeric" maxlength="1" autocomplete="one-time-code" value="4"><input inputmode="numeric" maxlength="1" value="8"><input inputmode="numeric" maxlength="1" value="1"><input inputmode="numeric" maxlength="1" value="9"><input inputmode="numeric" maxlength="1"><input inputmode="numeric" maxlength="1">
+        </div>
+      </div>
+      <div class="err" role="alert">That code isn't right. Check your email and try again.</div>
+      <label class="check"><input type="checkbox"> Keep me logged in for 30 days</label>
+      <button class="btn" type="submit">Verify</button>
+      <div class="row">
+        <button class="link resend" type="button" disabled>Resend code in 0:60</button>
+        <button class="link" type="button" onclick="go('login')">Use a different email</button>
+      </div>
+    </form>
+  </div>
+</template>
+
+<details class="spec" open>
+  <summary>What you're looking at</summary>
+  <div class="spec-body spec-a">
+    <b>A · Basil</b>: fresh, friendly, everyday.<br>
+    Font: Schibsted Grotesk (one family). Radius: 10px fields, pill buttons.
+    <div class="sw"><span style="background:#2E6B3F" data-hex="#2E6B3F"></span><span style="background:#16261C" data-hex="#16261C"></span><span style="background:#F5F7F3" data-hex="#F5F7F3"></span><span style="background:#F2C14E" data-hex="#F2C14E"></span><span style="background:#B42318" data-hex="#B42318"></span></div>
+    <div class="chips"><b style="background:#FDF1D6;color:#8A5A00">Pending</b><b style="background:#E1EAF7;color:#244F8F">Accepted</b><b style="background:#EEE6F7;color:#5E3A91">Preparing</b><b style="background:#DDEEDF;color:#1F4D2C">Ready</b><b style="background:#FBE3E0;color:#B42318">Rejected</b></div>
+    <div class="mini" style="border-radius:10px;font-family:'Schibsted Grotesk'"><div class="mrow"><b>#1042 · Pickup</b><span>2 min</span></div><div class="mrow"><span>2× Margherita, large</span><span>$24.00</span></div><div class="mbtns"><span style="background:#2E6B3F;color:#fff;border-radius:99px">Accept</span><span style="border:1.5px solid #CFD8CF;border-radius:99px">Reject</span></div></div>
+  </div>
+  <div class="spec-body spec-b">
+    <b>B · Ticket rail</b>: precise, sturdy, kitchen-ready.<br>
+    Fonts: Archivo condensed (headings) + Atkinson Hyperlegible Next (body, built for readability). Radius: 4px.
+    <div class="sw"><span style="background:#2443B5" data-hex="#2443B5"></span><span style="background:#182033" data-hex="#182033"></span><span style="background:#E6E9ED" data-hex="#E6E9ED"></span><span style="background:#F26B1D" data-hex="#F26B1D"></span><span style="background:#C0261C" data-hex="#C0261C"></span></div>
+    <div class="chips"><b style="background:#FFE9D6;color:#9A4300;border-radius:3px">Pending</b><b style="background:#DFE5FA;color:#1A3290;border-radius:3px">Accepted</b><b style="background:#FFF4C2;color:#6B5600;border-radius:3px">Preparing</b><b style="background:#D7F0E1;color:#11603A;border-radius:3px">Ready</b><b style="background:#FADBD8;color:#A31F17;border-radius:3px">Rejected</b></div>
+    <div class="mini" style="border-radius:4px;font-family:'Atkinson Hyperlegible Next'"><div class="mrow"><b style="font-family:Archivo;font-stretch:75%;font-size:16px">#1042 PICKUP</b><span>2 min</span></div><div class="mrow"><span>2× Margherita, large</span><span>$24.00</span></div><div class="mbtns"><span style="background:#2443B5;color:#fff;border-radius:4px">Accept</span><span style="border:2px solid #C5CBD5;border-radius:4px">Reject</span></div></div>
+  </div>
+  <div class="spec-body spec-c">
+    <b>C · Aubergine</b>: warm, confident, a bit upscale.<br>
+    Fonts: Young Serif (headings) + Figtree (body). Radius: 12–20px.
+    <div class="sw"><span style="background:#3A1E3B" data-hex="#3A1E3B"></span><span style="background:#E8AA22" data-hex="#E8AA22"></span><span style="background:#FAF6FA" data-hex="#FAF6FA"></span><span style="background:#2A1A2B" data-hex="#2A1A2B"></span><span style="background:#C0362C" data-hex="#C0362C"></span></div>
+    <div class="chips"><b style="background:#FCEFD0;color:#7D5300">Pending</b><b style="background:#E3E7F8;color:#2D3E91">Accepted</b><b style="background:#F1E4F1;color:#5C2D5D">Preparing</b><b style="background:#DCF0E3;color:#1B6439">Ready</b><b style="background:#FADFDC;color:#A32A21">Rejected</b></div>
+    <div class="mini" style="border-radius:14px;font-family:Figtree"><div class="mrow"><b>#1042 · Pickup</b><span>2 min</span></div><div class="mrow"><span>2× Margherita, large</span><span>$24.00</span></div><div class="mbtns"><span style="background:#E8AA22;color:#3A1E3B;border-radius:12px">Accept</span><span style="border:1.5px solid #E2D6E2;border-radius:12px">Reject</span></div></div>
+  </div>
+</details>
+
+<script>
+  const tpl = document.getElementById("form").innerHTML;
+  document.querySelectorAll("[data-slot]").forEach((slot, i) => {
+    slot.innerHTML = tpl.replaceAll("{v}", "abc"[i]);
+  });
+
+  let timer;
+
+  function startCountdown() {
+    clearInterval(timer);
+    let left = 60;
+    const btns = document.querySelectorAll(".resend");
+    const paint = () => {
+      btns.forEach((b) => {
+        b.disabled = left > 0;
+        b.textContent = left > 0 ? `Resend code in 0:${String(left).padStart(2, "0")}` : "Resend code";
+      });
+    };
+    paint();
+    timer = setInterval(() => {
+      left -= 1;
+      paint();
+      if (left <= 0) {
+        clearInterval(timer);
+      }
+    }, 1000);
+  }
+
+  function go(step) {
+    document.body.dataset.step = step;
+    document.querySelectorAll("[data-set-step]").forEach((b) => b.setAttribute("aria-pressed", b.dataset.setStep === step));
+    if (step !== "login") {
+      startCountdown();
+    }
+  }
+
+  function togglePw(btn) {
+    const input = btn.previousElementSibling;
+    const hidden = input.type === "password";
+    input.type = hidden ? "text" : "password";
+    btn.textContent = hidden ? "Hide" : "Show";
+  }
+
+  document.querySelectorAll("[data-set-v]").forEach((b) => b.addEventListener("click", () => {
+    document.body.dataset.v = b.dataset.setV;
+    document.querySelectorAll("[data-set-v]").forEach((x) => x.setAttribute("aria-pressed", x === b));
+  }));
+
+  document.querySelectorAll("[data-set-step]").forEach((b) => b.addEventListener("click", () => go(b.dataset.setStep)));
+
+  document.querySelectorAll(".resend").forEach((b) => b.addEventListener("click", startCountdown));
+
+  document.querySelectorAll(".otp").forEach((group) => {
+    const boxes = [...group.querySelectorAll("input")];
+    boxes.forEach((box, i) => {
+      box.addEventListener("input", () => {
+        box.value = box.value.replace(/\D/g, "");
+        if (box.value && boxes[i + 1]) {
+          boxes[i + 1].focus();
+        }
+      });
+      box.addEventListener("keydown", (e) => {
+        if (e.key === "Backspace" && !box.value && boxes[i - 1]) {
+          boxes[i - 1].focus();
+        }
+      });
+    });
+  });
+</script>
+</body>
+</html>
