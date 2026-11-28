@@ -1,0 +1,445 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Servio auth screens</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@400..800&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #F5F7F3; --card: #FFFFFF; --ink: #16261C; --muted: #56655B; --line: #CFD8CF;
+    --brand: #2E6B3F; --brand-dk: #1F4D2C; --saffron: #F2C14E; --err: #B42318;
+    --err-bg: #FBE3E0; --ok-bg: #DDEEDF; --warn-bg: #FDF1D6; --warn: #8A5A00; --info-bg: #E1EAF7; --info: #244F8F;
+  }
+  *, *::before, *::after { box-sizing: border-box; }
+  html, body { margin: 0; }
+  body { min-height: 100vh; background: var(--bg); color: var(--ink); font-family: "Schibsted Grotesk", system-ui, sans-serif; font-size: 16px; line-height: 1.5; }
+  button, input { font: inherit; color: inherit; }
+  .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
+
+  /* Mockup switcher, not part of the design */
+  .switcher { position: fixed; z-index: 50; left: 50%; bottom: 16px; transform: translateX(-50%); display: flex; gap: 6px; align-items: center; padding: 6px; background: rgba(20,20,28,.9); border-radius: 10px; font: 500 13px/1 system-ui, sans-serif; color: #fff; max-width: calc(100vw - 24px); }
+  .switcher select { background: #fff; color: #14141c; border: 0; border-radius: 6px; padding: 8px; font: inherit; max-width: 62vw; }
+  .switcher button { background: transparent; color: #fff; border: 0; padding: 8px 10px; border-radius: 6px; cursor: pointer; }
+  .switcher button:hover { background: rgba(255,255,255,.12); }
+
+  /* Auth shell */
+  .auth { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); min-height: 100vh; }
+  .side { background-color: var(--brand); color: #EAF2EA; padding: 40px; display: flex; flex-direction: column; justify-content: space-between;
+    background-image: linear-gradient(rgba(255,255,255,.07) 2px, transparent 2px), linear-gradient(90deg, rgba(255,255,255,.07) 2px, transparent 2px);
+    background-size: 64px 32px; background-position: 0 0, 32px 0; }
+  .logo { font-weight: 800; font-size: 26px; letter-spacing: -.02em; color: #fff; text-decoration: none; }
+  .logo i { font-style: normal; display: inline-block; width: 10px; height: 10px; border-radius: 50%; background: var(--saffron); margin-left: 3px; }
+  .side p { font-size: clamp(26px, 3vw, 38px); line-height: 1.12; font-weight: 700; letter-spacing: -.02em; max-width: 14ch; margin: 0; color: #fff; }
+  .side small { font-size: 14px; color: #CFE0CF; }
+  .auth main { display: grid; place-items: center; padding: 48px 24px 96px; }
+  .panel { width: 100%; max-width: 400px; }
+
+  h1 { font-size: 32px; line-height: 1.2; letter-spacing: -.025em; margin: 0 0 6px; font-weight: 800; }
+  .sub { color: var(--muted); margin: 0 0 28px; }
+  .sub strong { color: var(--ink); font-weight: 600; }
+  form { display: grid; gap: 18px; }
+  .field { display: grid; gap: 6px; }
+  .row { display: flex; justify-content: space-between; align-items: center; gap: 12px; }
+  label { font-weight: 600; font-size: 14px; }
+  .hint { font-size: 13px; color: var(--muted); }
+  .field-err { font-size: 13px; color: var(--err); font-weight: 500; }
+  input[type="email"], input[type="password"], input[type="text"], .otp input { width: 100%; height: 48px; padding: 0 14px; border: 1.5px solid var(--line); border-radius: 10px; background: #fff; font-size: 16px; }
+  input[aria-invalid="true"] { border-color: var(--err); }
+  input:focus-visible, button:focus-visible, a:focus-visible { outline: 3px solid var(--brand); outline-offset: 2px; }
+  .pw { position: relative; }
+  .pw input { padding-right: 64px; }
+  .pw button { position: absolute; right: 6px; top: 50%; transform: translateY(-50%); background: none; border: 0; cursor: pointer; padding: 6px 8px; color: var(--muted); font-size: 13px; font-weight: 600; }
+  .otp { display: flex; gap: 8px; }
+  .otp input { text-align: center; font-size: 22px; font-weight: 700; padding: 0; height: 56px; min-width: 0; font-variant-numeric: tabular-nums; }
+
+  .btn { height: 50px; border: 0; border-radius: 999px; background: var(--brand); color: #fff; font-weight: 700; font-size: 16px; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; gap: 10px; padding: 0 28px; text-decoration: none; }
+  .btn:hover { background: var(--brand-dk); }
+  .btn[disabled] { background: #7FA58A; cursor: not-allowed; }
+  .btn-secondary { background: #fff; color: var(--ink); border: 1.5px solid var(--line); }
+  .btn-secondary:hover { background: #ECF0EA; }
+  .btn-block { width: 100%; }
+  .spinner { width: 18px; height: 18px; border: 2.5px solid rgba(255,255,255,.45); border-top-color: #fff; border-radius: 50%; animation: spin .8s linear infinite; }
+  @keyframes spin { to { transform: rotate(360deg); } }
+  @media (prefers-reduced-motion: reduce) { .spinner { animation: none; } }
+
+  .link { background: none; border: 0; padding: 0; cursor: pointer; color: var(--brand); font-weight: 600; font-size: 14px; text-decoration: underline; text-underline-offset: 3px; }
+  .link[disabled] { color: var(--muted); font-weight: 500; text-decoration: none; cursor: default; }
+  .foot { margin-top: 28px; font-size: 14px; color: var(--muted); }
+  .check { display: flex; gap: 10px; align-items: center; font-size: 14px; cursor: pointer; font-weight: 500; }
+  .check input { width: 18px; height: 18px; margin: 0; accent-color: var(--brand); }
+
+  .alert { display: flex; gap: 12px; padding: 14px 16px; border-radius: 10px; font-size: 14px; line-height: 1.45; margin-bottom: 22px; }
+  .alert svg { flex: none; width: 20px; height: 20px; margin-top: 1px; }
+  .alert b { display: block; font-weight: 700; margin-bottom: 2px; }
+  .alert p { margin: 0; }
+  .alert .link { color: inherit; margin-top: 8px; display: inline-block; }
+  .alert-err { background: var(--err-bg); color: var(--err); }
+  .alert-warn { background: var(--warn-bg); color: var(--warn); }
+  .alert-ok { background: var(--ok-bg); color: var(--brand-dk); }
+  .alert-info { background: var(--info-bg); color: var(--info); }
+
+  .mark { width: 56px; height: 56px; border-radius: 50%; display: grid; place-items: center; margin-bottom: 22px; }
+  .mark svg { width: 28px; height: 28px; }
+  .mark-ok { background: var(--ok-bg); color: var(--brand); }
+  .mark-mail { background: #FDF1D6; color: var(--warn); }
+  .mark-err { background: var(--err-bg); color: var(--err); }
+  .actions { display: grid; gap: 12px; }
+
+  /* App shell (logged in) */
+  .app { min-height: 100vh; }
+  .topbar { background: #fff; border-bottom: 1.5px solid var(--line); }
+  .topbar .in { max-width: 1040px; margin: 0 auto; padding: 14px 24px; display: flex; justify-content: space-between; align-items: center; }
+  .topbar .logo { color: var(--ink); font-size: 22px; }
+  .who { display: flex; align-items: center; gap: 14px; font-size: 14px; }
+  .avatar { width: 34px; height: 34px; border-radius: 50%; background: var(--brand); color: #fff; display: grid; place-items: center; font-weight: 700; font-size: 14px; }
+  .page { max-width: 1040px; margin: 0 auto; padding: 40px 24px 96px; display: grid; grid-template-columns: 200px minmax(0, 1fr); gap: 48px; }
+  .nav { display: grid; gap: 2px; align-content: start; }
+  .nav a { padding: 9px 12px; border-radius: 8px; color: var(--muted); text-decoration: none; font-size: 14px; font-weight: 500; }
+  .nav a[aria-current="page"] { background: #E3EDE3; color: var(--brand-dk); font-weight: 700; }
+  .card { background: #fff; border: 1.5px solid var(--line); border-radius: 14px; padding: 28px; max-width: 480px; }
+  .card h1 { font-size: 24px; }
+  .card .sub { margin-bottom: 24px; }
+
+  @media (max-width: 760px) {
+    .auth { grid-template-columns: 1fr; grid-template-rows: auto 1fr; }
+    .side { padding: 20px; gap: 14px; }
+    .side p { font-size: 22px; max-width: none; }
+    .side small { display: none; }
+    .auth main { padding: 28px 16px 96px; place-items: start center; }
+    h1 { font-size: 28px; }
+    .page { grid-template-columns: 1fr; gap: 20px; padding: 24px 16px 96px; }
+    .nav { grid-auto-flow: column; justify-content: start; overflow-x: auto; }
+    .card { padding: 22px 18px; }
+    .who span { display: none; }
+  }
+</style>
+</head>
+<body>
+
+<div id="root"></div>
+
+<nav class="switcher" aria-label="Mockup screens">
+  <button type="button" id="prev" aria-label="Previous screen">‹</button>
+  <select id="pick" aria-label="Screen"></select>
+  <button type="button" id="next" aria-label="Next screen">›</button>
+</nav>
+
+<script>
+  const icon = {
+    ok: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>',
+    mail: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="2.5"/><path d="M4 7l8 6 8-6"/></svg>',
+    err: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 7.5v5.5M12 16.5v.01"/></svg>',
+    clock: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>',
+    info: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 11v5.5M12 7.5v.01"/></svg>',
+  };
+
+  const alert = (kind, ico, title, body, extra = "") =>
+    `<div class="alert alert-${kind}" role="${kind === "err" ? "alert" : "status"}">${icon[ico]}<div><b>${title}</b><p>${body}</p>${extra}</div></div>`;
+
+  const password = (id, label, opts = {}) => `
+    <div class="field">
+      ${opts.forgot ? `<div class="row"><label for="${id}">${label}</label><a class="link" href="#forgot">Forgot password?</a></div>` : `<label for="${id}">${label}</label>`}
+      <div class="pw"><input id="${id}" type="password" autocomplete="${opts.auto || "current-password"}" value="${opts.value ?? "hunter2hunter2"}"${opts.err ? ' aria-invalid="true" aria-describedby="' + id + '-err"' : opts.hint ? ' aria-describedby="' + id + '-hint"' : ""}><button type="button" data-toggle>Show</button></div>
+      ${opts.err ? `<span class="field-err" id="${id}-err">${opts.err}</span>` : opts.hint ? `<span class="hint" id="${id}-hint">${opts.hint}</span>` : ""}
+    </div>`;
+
+  const email = (value = "mina@example.com") => `
+    <div class="field"><label for="email">Email</label><input id="email" type="email" autocomplete="email" value="${value}"></div>`;
+
+  const loginForm = (opts = {}) => `
+    <h1>Log in</h1>
+    <p class="sub">We'll email you a code to confirm it's you.</p>
+    ${opts.alert || ""}
+    <form>
+      ${email()}
+      ${password("pw", "Password", { forgot: true })}
+      ${opts.button || '<button class="btn btn-block" type="button" data-go="otp">Log in</button>'}
+    </form>
+    <p class="foot">New to Servio? <a class="link" href="#register">Create an account</a></p>`;
+
+  const otpForm = (opts = {}) => `
+    <h1>Check your email</h1>
+    <p class="sub">Enter the 6-digit code we sent to <strong>mina@example.com</strong>. It expires in 10 minutes.</p>
+    ${opts.alert || ""}
+    <form>
+      <div class="field">
+        <label class="sr" for="otp0">Code</label>
+        <div class="otp" data-otp>
+          ${[4, 8, 1, 9, 2, ""].map((d, i) => `<input ${i === 0 ? 'id="otp0" autocomplete="one-time-code"' : ""} inputmode="numeric" maxlength="1" value="${opts.empty ? "" : d}"${opts.err ? ' aria-invalid="true"' : ""} aria-label="Digit ${i + 1}">`).join("")}
+        </div>
+        ${opts.err ? `<span class="field-err">${opts.err}</span>` : ""}
+      </div>
+      <label class="check"><input type="checkbox"> Keep me logged in for 30 days</label>
+      <button class="btn btn-block" type="button">Verify</button>
+      <div class="row">
+        <button class="link" type="button" data-resend disabled>Resend code in 0:60</button>
+        <a class="link" href="#login">Use a different email</a>
+      </div>
+    </form>`;
+
+  const authShell = (inner) => `
+    <div class="auth">
+      <aside class="side">
+        <a class="logo" href="#login">servio<i></i></a>
+        <p>Your usual order, from the branch down the road.</p>
+        <small>Fresh menus from every Servio restaurant near you.</small>
+      </aside>
+      <main><div class="panel">${inner}</div></main>
+    </div>`;
+
+  const appShell = (inner) => `
+    <div class="app">
+      <header class="topbar"><div class="in">
+        <a class="logo" href="#login">servio<i></i></a>
+        <div class="who"><span>Mina Rahman</span><div class="avatar" aria-hidden="true">MR</div><button class="link" type="button">Log out</button></div>
+      </div></header>
+      <div class="page">
+        <nav class="nav" aria-label="Account">
+          <a href="#change">Profile</a>
+          <a href="#change">Orders</a>
+          <a href="#change" aria-current="page">Password</a>
+        </nav>
+        <div>${inner}</div>
+      </div>
+    </div>`;
+
+  const changeForm = (opts = {}) => `
+    <section class="card">
+      <h1>Change password</h1>
+      <p class="sub">You'll stay logged in here. Every other device will be logged out.</p>
+      ${opts.alert || ""}
+      <form>
+        ${password("cur", "Current password", { err: opts.curErr })}
+        ${password("new", "New password", { auto: "new-password", value: "", err: opts.newErr, hint: "8 to 64 characters." })}
+        <div><button class="btn" type="button" data-go="change-done">Update password</button></div>
+      </form>
+    </section>`;
+
+  const screens = [
+    ["register", "Register", () => authShell(`
+      <h1>Create your account</h1>
+      <p class="sub">Order ahead and keep your favourites in one place.</p>
+      <form>
+        <div class="field"><label for="name">Name</label><input id="name" type="text" autocomplete="name" value="Mina Rahman"></div>
+        ${email()}
+        ${password("pw", "Password", { auto: "new-password", value: "", hint: "8 to 64 characters." })}
+        <button class="btn btn-block" type="button" data-go="register-sent">Create account</button>
+      </form>
+      <p class="foot">Already have an account? <a class="link" href="#login">Log in</a></p>`)],
+
+    ["register-taken", "Register · email already used", () => authShell(`
+      <h1>Create your account</h1>
+      <p class="sub">Order ahead and keep your favourites in one place.</p>
+      ${alert("err", "err", "That email already has an account", "Log in instead, or use a different email.", '<a class="link" href="#login">Log in</a>')}
+      <form>
+        <div class="field"><label for="name">Name</label><input id="name" type="text" autocomplete="name" value="Mina Rahman"></div>
+        ${email()}
+        ${password("pw", "Password", { auto: "new-password", hint: "8 to 64 characters." })}
+        <button class="btn btn-block" type="button">Create account</button>
+      </form>
+      <p class="foot">Already have an account? <a class="link" href="#login">Log in</a></p>`)],
+
+    ["register-sent", "Register · check your inbox", () => authShell(`
+      <div class="mark mark-mail">${icon.mail}</div>
+      <h1>Check your inbox</h1>
+      <p class="sub">We sent a verification link to <strong>mina@example.com</strong>. Open it to finish creating your account.</p>
+      ${alert("info", "info", "Can't find it?", "It can take a minute. Check your spam folder too.")}
+      <div class="actions">
+        <button class="btn btn-secondary btn-block" type="button">Resend verification email</button>
+      </div>
+      <p class="foot">Wrong email? <a class="link" href="#register">Start again</a></p>`)],
+
+    ["verify-ok", "Verify email · success", () => authShell(`
+      <div class="mark mark-ok">${icon.ok}</div>
+      <h1>Email verified</h1>
+      <p class="sub">Your account is ready. Log in to start ordering.</p>
+      <a class="btn btn-block" href="#login">Log in</a>`)],
+
+    ["verify-used", "Verify email · link used or expired", () => authShell(`
+      <div class="mark mark-err">${icon.err}</div>
+      <h1>This link doesn't work</h1>
+      <p class="sub">It may have been used already or expired. Log in: if your email still needs verifying, we'll offer to send a new link.</p>
+      <a class="btn btn-block" href="#login">Log in</a>`)],
+
+    ["login", "Login", () => authShell(loginForm())],
+
+    ["login-waking", "Login · server waking up", () => authShell(loginForm({
+      button: '<button class="btn btn-block" type="button" disabled><span class="spinner" aria-hidden="true"></span>Logging in</button>',
+      alert: alert("info", "clock", "Waking the server up", "The first request after a quiet spell can take up to a minute. Hang tight."),
+    }))],
+
+    ["login-invalid", "Login · wrong email or password", () => authShell(loginForm({
+      alert: alert("err", "err", "Invalid email or password", "Check both and try again."),
+    }))],
+
+    ["login-unverified", "Login · email not verified", () => authShell(loginForm({
+      alert: alert("warn", "mail", "Verify your email first", "We sent a link when you signed up. Can't find it?", '<button class="link" type="button">Resend verification email</button>'),
+    }))],
+
+    ["login-locked", "Login · locked after 5 wrong codes", () => authShell(loginForm({
+      alert: alert("err", "clock", "Too many wrong codes", "For your security, logging in is paused. Try again in 14 minutes.", '<a class="link" href="#forgot">Reset your password</a>'),
+      button: '<button class="btn btn-block" type="button" disabled>Log in</button>',
+    }))],
+
+    ["login-sendfail", "Login · code email failed", () => authShell(loginForm({
+      alert: alert("err", "mail", "We couldn't send your code", "Something went wrong on our side. Your details are still here. Try again."),
+      button: '<button class="btn btn-block" type="button" data-go="otp">Try again</button>',
+    }))],
+
+    ["otp", "Code", () => authShell(otpForm({ empty: false }))],
+
+    ["otp-wrong", "Code · wrong code", () => authShell(otpForm({ err: "That code isn't right. Check the email and try again." }))],
+
+    ["otp-expired", "Code · expired", () => authShell(`
+      <div class="mark mark-err">${icon.clock}</div>
+      <h1>Your code expired</h1>
+      <p class="sub">Codes last 10 minutes. Log in again and we'll send a new one.</p>
+      <a class="btn btn-block" href="#login">Back to log in</a>`)],
+
+    ["forgot", "Forgot password", () => authShell(`
+      <h1>Reset your password</h1>
+      <p class="sub">Enter your account email and we'll send you a reset link.</p>
+      <form>
+        ${email()}
+        <button class="btn btn-block" type="button" data-go="forgot-sent">Send reset link</button>
+      </form>
+      <p class="foot">Remembered it? <a class="link" href="#login">Log in</a></p>`)],
+
+    ["forgot-sent", "Forgot password · sent", () => authShell(`
+      <div class="mark mark-mail">${icon.mail}</div>
+      <h1>Check your inbox</h1>
+      <p class="sub">If an account exists for <strong>mina@example.com</strong>, we've sent a link to reset the password. It may land in spam.</p>
+      <a class="btn btn-secondary btn-block" href="#login">Back to log in</a>`)],
+
+    ["reset", "Reset password", () => authShell(`
+      <h1>Choose a new password</h1>
+      <p class="sub">This logs you out on every device. You can log in again straight after.</p>
+      <form>
+        ${password("pw", "New password", { auto: "new-password", value: "", hint: "8 to 64 characters." })}
+        <button class="btn btn-block" type="button" data-go="reset-done">Save password</button>
+      </form>`)],
+
+    ["reset-done", "Reset password · done", () => authShell(`
+      <div class="mark mark-ok">${icon.ok}</div>
+      <h1>Password updated</h1>
+      <p class="sub">You've been logged out everywhere. Log in with your new password.</p>
+      <a class="btn btn-block" href="#login">Log in</a>`)],
+
+    ["reset-invalid", "Reset password · link invalid", () => authShell(`
+      <div class="mark mark-err">${icon.err}</div>
+      <h1>This reset link doesn't work</h1>
+      <p class="sub">It may have expired or been used already. Request a new one and use the latest email.</p>
+      <a class="btn btn-block" href="#forgot">Request a new link</a>`)],
+
+    ["change", "Change password (logged in)", () => appShell(changeForm())],
+
+    ["change-wrong", "Change password · wrong current password", () => appShell(changeForm({
+      curErr: "That's not your current password.",
+    }))],
+
+    ["change-same", "Change password · same as current", () => appShell(changeForm({
+      newErr: "Pick a password different from your current one.",
+    }))],
+
+    ["change-done", "Change password · done", () => appShell(changeForm({
+      alert: alert("ok", "ok", "Password updated", "Every other device has been logged out."),
+    }))],
+  ];
+
+  const root = document.getElementById("root");
+  const pick = document.getElementById("pick");
+  let timer;
+
+  pick.innerHTML = screens.map(([id, label], i) => `<option value="${id}">${i + 1}. ${label}</option>`).join("");
+
+  function startCountdown() {
+    clearInterval(timer);
+    const btn = root.querySelector("[data-resend]");
+
+    if (!btn) {
+      return;
+    }
+
+    let left = 60;
+    const paint = () => {
+      btn.disabled = left > 0;
+      btn.textContent = left > 0 ? `Resend code in 0:${String(left).padStart(2, "0")}` : "Resend code";
+    };
+
+    paint();
+    timer = setInterval(() => {
+      left -= 1;
+      paint();
+
+      if (left <= 0) {
+        clearInterval(timer);
+      }
+    }, 1000);
+  }
+
+  function wire() {
+    root.querySelectorAll("[data-toggle]").forEach((btn) => btn.addEventListener("click", () => {
+      const input = btn.previousElementSibling;
+      const hidden = input.type === "password";
+
+      input.type = hidden ? "text" : "password";
+      btn.textContent = hidden ? "Hide" : "Show";
+    }));
+
+    root.querySelectorAll("[data-go]").forEach((btn) => btn.addEventListener("click", () => {
+      location.hash = btn.dataset.go;
+    }));
+
+    root.querySelectorAll("[data-otp]").forEach((group) => {
+      const boxes = [...group.querySelectorAll("input")];
+
+      boxes.forEach((box, i) => {
+        box.addEventListener("input", () => {
+          box.value = box.value.replace(/\D/g, "");
+
+          if (box.value && boxes[i + 1]) {
+            boxes[i + 1].focus();
+          }
+        });
+        box.addEventListener("keydown", (e) => {
+          if (e.key === "Backspace" && !box.value && boxes[i - 1]) {
+            boxes[i - 1].focus();
+          }
+        });
+      });
+    });
+
+    startCountdown();
+  }
+
+  function show() {
+    const id = location.hash.slice(1);
+    const index = Math.max(0, screens.findIndex(([key]) => key === id));
+    const [key, label, render] = screens[index];
+
+    root.innerHTML = render();
+    pick.value = key;
+    document.title = `${label} · Servio mockup`;
+    wire();
+    window.scrollTo(0, 0);
+  }
+
+  function step(delta) {
+    const index = screens.findIndex(([key]) => key === pick.value);
+
+    location.hash = screens[(index + delta + screens.length) % screens.length][0];
+  }
+
+  pick.addEventListener("change", () => {
+    location.hash = pick.value;
+  });
+  document.getElementById("prev").addEventListener("click", () => step(-1));
+  document.getElementById("next").addEventListener("click", () => step(1));
+  window.addEventListener("hashchange", show);
+  show();
+</script>
+</body>
+</html>
