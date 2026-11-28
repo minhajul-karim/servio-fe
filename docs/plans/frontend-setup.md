@@ -1,6 +1,6 @@
 # Plan: servio-fe project setup
 
-Status: approved 2026-11-28. Steps done: 1–8. Step 9 waits for the owner.
+Status: approved 2026-11-28. All steps done 2026-11-28 (PR #1).
 
 Goal: an empty but strict Next.js app at `/home/minhajul/personal/backend/servio-fe`. It runs, it is themed with Basil, and nothing gets in without passing lint, typecheck, format, dead-code and test checks on commit, push and PR. No feature screens. You write those yourself.
 

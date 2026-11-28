@@ -12,7 +12,11 @@ export default defineConfig({
     coverage: {
       provider: "v8",
       include: ["src/**/*.{ts,tsx}"],
-      exclude: ["src/components/ui/**", "src/app/**", "src/**/*.test.{ts,tsx}"],
+      exclude: [
+        "src/components/ui/**",
+        "src/app/**/{page,layout,template,loading,error,global-error,not-found,default,route}.{ts,tsx}",
+        "src/**/*.test.{ts,tsx}",
+      ],
       thresholds: { lines: 80, functions: 80, branches: 80, statements: 80 },
     },
   },

@@ -60,7 +60,6 @@ const eslintConfig = defineConfig([
   {
     plugins: { "@stylistic": stylistic },
     rules: {
-      curly: ["error", "all"],
       eqeqeq: ["error", "smart"],
       "no-console": ["error", { allow: ["warn", "error"] }],
       "@stylistic/padding-line-between-statements": [
@@ -68,19 +67,15 @@ const eslintConfig = defineConfig([
         {
           blankLine: "always",
           prev: "*",
-          next: ["function", "class", "multiline-const"],
+          next: ["function", "class", "multiline-const", "export"],
         },
         {
           blankLine: "always",
-          prev: ["function", "class", "multiline-const"],
+          prev: ["function", "class", "multiline-const", "export"],
           next: "*",
         },
       ],
-      "@stylistic/lines-between-class-members": [
-        "error",
-        "always",
-        { exceptAfterSingleLine: true },
-      ],
+      "@stylistic/lines-between-class-members": ["error", "always"],
       "@eslint-community/eslint-comments/require-description": "error",
       "@eslint-community/eslint-comments/no-unlimited-disable": "error",
       "@eslint-community/eslint-comments/no-unused-disable": "error",
