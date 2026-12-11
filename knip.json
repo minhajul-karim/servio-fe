@@ -1,5 +1,6 @@
 {
   "$schema": "https://unpkg.com/knip@6/schema.json",
+  "ignoreBinaries": ["prisma"],
   "ignoreIssues": {
     "src/components/ui/**": ["exports", "types", "files"],
     "src/lib/api/schema.d.ts": ["exports", "types", "files"],

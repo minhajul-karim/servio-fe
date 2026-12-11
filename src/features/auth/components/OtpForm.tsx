@@ -180,22 +180,22 @@ export function OtpForm({ email, resendAt, nextPath }: OtpFormProps) {
         <Button type="submit" disabled={pending || locked} className="w-full">
           Verify
         </Button>
-
-        <div className="flex items-center justify-between gap-3">
-          <ResendOtpForm
-            email={email}
-            nextPath={nextPath}
-            secondsLeft={secondsLeft}
-            onResent={handleResent}
-          />
-          <Link
-            href="/login"
-            className="text-sm font-semibold text-primary underline underline-offset-[3px] hover:text-[#1F4D2C]"
-          >
-            Use a different email
-          </Link>
-        </div>
       </form>
+
+      <div className="mt-[18px] flex items-center justify-between gap-3">
+        <ResendOtpForm
+          email={email}
+          nextPath={nextPath}
+          secondsLeft={secondsLeft}
+          onResent={handleResent}
+        />
+        <Link
+          href="/login"
+          className="text-sm font-semibold text-primary underline underline-offset-[3px] hover:text-[#1F4D2C]"
+        >
+          Use a different email
+        </Link>
+      </div>
     </>
   );
 }
