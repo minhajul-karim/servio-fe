@@ -2,6 +2,7 @@
   "$schema": "https://unpkg.com/knip@6/schema.json",
   "ignoreIssues": {
     "src/components/ui/**": ["exports", "types", "files"],
-    "src/lib/api/schema.d.ts": ["exports", "types", "files"]
+    "src/lib/api/schema.d.ts": ["exports", "types", "files"],
+    "e2e/support/mail.ts": ["exports", "types"]
   }
 }

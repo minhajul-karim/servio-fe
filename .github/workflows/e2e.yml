@@ -1,0 +1,66 @@
+name: E2E
+
+on:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: e2e-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  e2e:
+    name: Playwright journeys
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_PASSWORD: postgres
+          POSTGRES_DB: servio_e2e
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U postgres -d servio_e2e"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+
+      # Drop the ref once servio-be's BREVO_API_URL change is on its main branch.
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          repository: minhajul-karim/servio-be
+          ref: feat/brevo-api-url
+          path: servio-be
+
+      - uses: pnpm/action-setup@fc06bc1257f339d1d5d8b3a19a8cae5388b55320 # v4.4.0
+
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
+        with:
+          node-version-file: .nvmrc
+          cache: pnpm
+
+      - run: pnpm install --frozen-lockfile
+
+      - run: pnpm --dir servio-be install --frozen-lockfile
+
+      - name: Migrate the test database
+        env:
+          DATABASE_URL: postgresql://postgres:postgres@localhost:5432/servio_e2e?schema=public
+        run: pnpm --dir servio-be exec prisma migrate deploy
+
+      - run: pnpm exec playwright install --with-deps chromium
+
+      - name: Run Playwright journeys
+        env:
+          SERVIO_BE_DIR: ./servio-be
+          E2E_DATABASE_URL: postgresql://postgres:postgres@localhost:5432/servio_e2e?schema=public
+        run: pnpm e2e
