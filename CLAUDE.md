@@ -30,5 +30,5 @@
 
 ## Backend
 
-- Talk to the backend only via `NEXT_PUBLIC_API_BASE_URL`.
+- Talk to the backend only via `API_BASE_URL` (server-only; only Next's server calls the API).
 - Endpoint facts live in the API's `/docs`, not here.

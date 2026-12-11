@@ -8,6 +8,8 @@ vi.mock("next/font/google", () => ({
   Schibsted_Grotesk: () => fontStub,
 }));
 
+process.env.API_BASE_URL ??= "https://servio-be-lt5w.onrender.com";
+
 afterEach(() => {
   cleanup();
 });

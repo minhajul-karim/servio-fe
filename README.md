@@ -13,7 +13,7 @@ Stack: Next.js 16 (App Router), TypeScript, Tailwind v4, shadcn/ui (Base UI), Vi
 
 Run the dev server on port 3000. The API's CORS only allows `http://localhost:3000`.
 
-To use a local backend, set `NEXT_PUBLIC_API_BASE_URL=http://localhost:<port>` in `.env.local`, using the backend's `PORT`. servio-be defaults to 5000 in `src/env.ts`, but its `.env.example` uses 3000, which clashes with this app, so pick a different one.
+To use a local backend, set `API_BASE_URL=http://localhost:<port>` in `.env.local`, using the backend's `PORT`. servio-be defaults to 5000 in `src/env.ts`, but its `.env.example` uses 3000, which clashes with this app, so pick a different one.
 
 ## Scripts
 
